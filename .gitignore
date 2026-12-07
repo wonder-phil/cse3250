@@ -1,0 +1,136 @@
+# ==========================================
+# GENERAL / OS / IDEs / SECRETS
+# ==========================================
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Operating System files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# IDEs & Editors
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.iml
+*.ipr
+*.iws
+*.swp
+*.swo
+*~
+
+# Logs
+logs/
+*.log
+
+# ==========================================
+# REACT / NODE.JS / JAVASCRIPT
+# ==========================================
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build & distribution outputs
+build/
+dist/
+out/
+.next/
+.nuxt/
+.cache/
+
+# Package manager caches & debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# Testing & coverage
+coverage/
+.nyc_output/
+
+# ==========================================
+# JAVA (MAVEN / GRADLE)
+# ==========================================
+# Compiled class files & archives
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Build directories (Maven & Gradle)
+target/
+.gradle/
+build/
+
+# Java crash logs & process IDs
+hs_err_pid*
+replay_pid*
+
+# Eclipse / NetBeans / Spring Tool Suite
+.project
+.classpath
+.settings/
+.metadata
+bin/
+nbproject/private/
+
+# ==========================================
+# PYTHON
+# ==========================================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Distribution / packaging
+*.egg-info/
+.installed.cfg
+*.egg
+wheels/
+pip-wheel-metadata/
+
+# Testing, linting & type-checking caches
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+
+# Jupyter Notebooks
+.ipynb_checkpoints
