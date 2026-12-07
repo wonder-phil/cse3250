@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Role Based Access Control Dashboard</title>
+    <style>
+    body { 
+        font-family: 'Segoe UI', monospace, sans-serif; 
+        background: #0f172a; 
+        color: #f8fafc; 
+        margin: 0; 
+        padding: 20px; 
+    }
+    h1 { 
+        color: #38bdf8; 
+        text-align: center; 
+        margin-bottom: 20px; 
+    }
+    .nav-tabs { 
+        display: flex; 
+        justify-content: center; 
+        gap: 10px; 
+        margin-bottom: 25px; 
+        border-bottom: 2px solid #334155; 
+        padding-bottom: 10px; 
+    }
+    .tab-btn { 
+        background: #1e293b; 
+        color: #94a3b8; 
+        border: 1px solid #475569; 
+        padding: 10px 18px; 
+        border-radius: 6px; 
+        cursor: pointer; 
+        font-weight: bold; 
+        transition: all 0.2s; 
+    }
+    .tab-btn:hover { 
+        background: #334155; 
+        color: #fff; 
+    }
+    .tab-btn.active { 
+        background: #0284c7; 
+        color: #fff; 
+        border-color: #38bdf8; 
+    }
+    .tab-content { 
+        display: none; 
+        background: #1e293b; 
+        padding: 25px; 
+        border-radius: 10px; 
+        border: 1px solid #334155; 
+        max-width: 900px; 
+        margin: 0 auto; 
+    }
+    .tab-content.active { 
+        display: block; 
+    }
+    label { 
+        display: block; 
+        margin-top: 12px; 
+        font-weight: bold; 
+        color: #94a3b8; 
+    }
+    select, input { 
+        width: 100%; 
+        padding: 10px; 
+        background: #0f172a; 
+        color: white; 
+        border: 1px solid #475569; 
+        border-radius: 6px; 
+        margin-top: 5px; 
+        box-sizing: border-box; 
+    }
+    button { 
+        background: #0284c7; 
+        color: white; 
+        border: none; 
+        padding: 12px 18px; 
+        border-radius: 6px; 
+        font-weight: bold; 
+        cursor: pointer; 
+        margin-top: 15px; 
+        margin-right: 5px; 
+    }
+    button:hover { background: #0369a1; }
+    button.danger { background: #dc2626; } 
+    button.danger:hover { background: #b91c1c; }
+    button.success { background: #059669; } 
+    button.success:hover { background: #047857; }
+    button.warning { background: #d97706; } 
+    button.warning:hover { background: #b45309; }
+    
+    pre { 
+        background: #020617; 
+        color: #38bdf8; 
+        padding: 15px; 
+        border-radius: 8px; 
+        border: 1px solid #1e293b; 
+        overflow-x: auto; 
+        margin-top: 15px; 
+    }
+
+    /* Stage Card Layout & Visual Styles */
+    .stage-card { 
+        border: 1px solid #334155; 
+        border-radius: 8px; 
+        padding: 18px; 
+        margin-bottom: 20px; 
+        background-color: #0f172a; 
+    }
+    .stage-card h3 { 
+        margin-top: 0; 
+        color: #38bdf8; 
+    }
+    .checkbox-group { 
+        display: flex; 
+        flex-wrap: wrap; 
+        gap: 15px; 
+        margin-top: 10px; 
+    }
+    .checkbox-group label { 
+        display: flex; 
+        align-items: center; 
+        gap: 6px; 
+        margin-top: 0; 
+        color: #f8fafc; 
+        cursor: pointer; 
+    }
+    .checkbox-group input { 
+        width: auto; 
+        margin-top: 0; 
+    }
+    .visual-feedback-card { 
+        margin-top: 15px; 
+        font-family: system-ui, -apple-system, sans-serif; 
+    }
+    .status-banner { 
+        padding: 14px; 
+        border-radius: 6px; 
+        font-size: 0.95em; 
+    }
+    .banner-title { 
+        font-size: 1.05em; 
+        font-weight: bold; 
+        margin-bottom: 6px; 
+    }
+    .banner-success { 
+        background-color: #064e3b; 
+        color: #a7f3d0; 
+        border: 1px solid #059669; 
+    }
+    .banner-danger { 
+        background-color: #7f1d1d; 
+        color: #fecaca; 
+        border: 1px solid #dc2626; 
+    }
+    .banner-info { 
+        background-color: #1e3a8a; 
+        color: #bfdbfe; 
+        border: 1px solid #2563eb; 
+    }
+
+    /* Badge Design */
+    .badge { 
+        display: inline-block; 
+        padding: 3px 8px; 
+        border-radius: 12px; 
+        font-size: 0.8em; 
+        font-weight: 600; 
+        margin-right: 4px; 
+        margin-top: 4px; 
+    }
+    .badge-user { background-color: #0284c7; color: white; }
+    .badge-role { background-color: #059669; color: white; }
+    .badge-perm { background-color: #475569; color: white; }
+    .badge-inherited { 
+        background-color: #4338ca; 
+        color: #e0e7ff; 
+        border: 1px solid #6366f1; 
+    }
+    .badge-conflict { background-color: #dc2626; color: white; }
+
+    /* Hierarchy Tree & Vertical Arrow Styling */
+    .hierarchy-tree { 
+        background: #020617; 
+        border: 1px dashed #475569; 
+        border-radius: 6px; 
+        padding: 12px; 
+        margin: 10px 0; 
+        font-family: monospace; 
+    }
+    .tree-node { 
+        padding: 4px 8px; 
+        border-radius: 4px; 
+        display: inline-block; 
+        font-weight: bold; 
+    }
+    .tree-node.parent { background-color: #1e3a8a; color: #93c5fd; }
+    .tree-node.child { background-color: #064e3b; color: #6ee7b7; }
+    .tree-node.single { background-color: #334155; color: #f8fafc; }
+    .tree-arrow-down { 
+        color: #38bdf8; 
+        margin-left: 20px; 
+        font-size: 0.9em; 
+        font-family: monospace; 
+        line-height: 1.2; 
+        padding: 4px 0; 
+    }
+    .node-tag { 
+        font-size: 0.8em; 
+        opacity: 0.85; 
+        font-weight: normal; 
+    }
+
+    /* Audit Grid Layout */
+    .audit-grid { 
+        display: grid; 
+        grid-template-columns: 1fr 1fr; 
+        gap: 10px; 
+        margin-top: 10px; 
+    }
+    .audit-card { 
+        background: #0f172a; 
+        padding: 10px; 
+        border-radius: 6px; 
+        border: 1px solid #334155; 
+    }
+    /* ReBAC Graph Path Display */
+.graph-path-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 10px;
+    background: #020617;
+    border: 1px dashed #38bdf8;
+    border-radius: 6px;
+    font-family: monospace;
+}
+
+.path-node {
+    background-color: #0284c7;
+    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.path-edge {
+    color: #38bdf8;
+    font-size: 0.9em;
+    font-weight: bold;
+}
+
+/* ABAC Rule Badges */
+.badge-pass {
+    background-color: #059669;
+    color: #ffffff;
+    border: 1px solid #10b981;
+}
+
+.badge-fail {
+    background-color: #991b1b;
+    color: #fecaca;
+    border: 1px solid #ef4444;
+}
+</style>
+</head>
+<body>
+
+    <h1>🛡️ Role Based Access Control Architecture Demo</h1>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab(1, event)">1. The 4 RBAC Stages</button>
+        <button class="tab-btn" onclick="switchTab(2, event)">2. ABAC & ReBAC</button>
+        <button class="tab-btn" onclick="switchTab(3, event)">3. HRBAC & JIT Elevation</button>
+        <button class="tab-btn" onclick="switchTab(4, event)">4. Hybrid "Onion"</button>
+        <button class="tab-btn" onclick="switchTab(5, event)">5. RBAC vs. ACLs</button>
+    </div>
+
+    <!-- TAB 1 -->
+    <div id="tab-1" class="tab-content active">
+        <h2>Section 1: The 4 Stages of the RBAC Model</h2>
+
+        <!-- STAGE 1: FLAT RBAC -->
+        <div class="stage-card">
+            <h3>Stage 1: Flat RBAC</h3>
+            <p style="color: #94a3b8; margin: 0 0 10px 0;">Direct 1-to-1 role assignment verification.</p>
+            <label for="s1_user">User:</label>
+            <select id="s1_user">
+                <option value="charlie">Charlie (TechLead)</option>
+                <option value="alice">Alice (Developer)</option>
+                <option value="bob">Bob (Tester)</option>
+                <option value="vp_user">VP User (VP_Engineering)</option>
+            </select>
+            <label for="s1_perm">Permission:</label>
+            <select id="s1_perm">
+                <option value="code:push">code:push (Developer perm)</option>
+                <option value="prod:deploy">prod:deploy (TechLead perm)</option>
+                <option value="strategy:view">strategy:view (VP perm)</option>
+            </select>
+            <button onclick="runStage1()">Check Flat Access</button>
+            <div id="stage1-visual" class="visual-feedback-card"></div>
+            <pre><code id="stage1-json">// Stage 1 raw JSON payload</code></pre>
+        </div>
+
+        <!-- STAGE 2: HIERARCHICAL RBAC (HRBAC) -->
+        <div class="stage-card">
+            <h3>Stage 2: Hierarchical RBAC (HRBAC)</h3>
+            <p style="color: #94a3b8; margin: 0 0 10px 0;">Role inheritance evaluation via recursion.</p>
+            <label for="s2_user">User:</label>
+            <select id="s2_user">
+                <option value="charlie">Charlie (TechLead -> inherits Developer)</option>
+                <option value="alice">Alice (Developer -> base role)</option>
+                <option value="bob">Bob (Tester -> base role)</option>
+            </select>
+            <label for="s2_perm">Permission:</label>
+            <select id="s2_perm">
+                <option value="code:push">code:push (Developer perm)</option>
+                <option value="prod:deploy">prod:deploy (TechLead perm)</option>
+                <option value="strategy:view">strategy:view (VP perm)</option>
+            </select>
+            <button class="success" onclick="runStage2()">Check HRBAC Access</button>
+            <div id="stage2-visual" class="visual-feedback-card"></div>
+            <pre><code id="stage2-json">// Stage 2 raw JSON payload</code></pre>
+        </div>
+
+        <!-- STAGE 3: CONSTRAINED RBAC (SOD) -->
+        <div class="stage-card">
+            <h3>Stage 3: Constrained RBAC (Separation of Duties)</h3>
+            <p style="color: #94a3b8; margin: 0 0 10px 0;">Select multiple roles to test for conflict violations:</p>
+            <div class="checkbox-group">
+                <label><input type="checkbox" value="Developer" class="sod-role"> Developer</label>
+                <label><input type="checkbox" value="CodeAuthor" class="sod-role"> CodeAuthor</label>
+                <label><input type="checkbox" value="CodeReviewer" class="sod-role"> CodeReviewer</label>
+                <label><input type="checkbox" value="Tester" class="sod-role"> Tester</label>
+            </div>
+            <button class="danger" onclick="runStage3()">Test SoD Assignment</button>
+            <div id="stage3-visual" class="visual-feedback-card"></div>
+            <pre><code id="stage3-json">// Stage 3 raw JSON payload</code></pre>
+        </div>
+
+        <!-- STAGE 4: SYMMETRIC RBAC (AUDIT) -->
+        <div class="stage-card">
+            <h3>Stage 4: Symmetric RBAC (Reverse Audit)</h3>
+            <p style="color: #94a3b8; margin: 0 0 10px 0;">Inspect permissions from the resource perspective.</p>
+            <label for="s4_resource">Target Resource:</label>
+            <select id="s4_resource">
+                <option value="ProductionDB">ProductionDB</option>
+                <option value="SourceRepository">SourceRepository</option>
+                <option value="Document_101.pdf">Document_101.pdf</option>
+            </select>
+            <button class="warning" onclick="runStage4()">Perform Reverse Audit</button>
+            <div id="stage4-visual" class="visual-feedback-card"></div>
+            <pre><code id="stage4-json">// Stage 4 raw JSON payload</code></pre>
+        </div>
+</div>
+
+    <!-- TAB 2 -->
+    <div id="tab-2" class="tab-content">
+    <h2>Section 2: Beyond Traditional RBAC (ReBAC & ABAC)</h2>
+
+    <!-- REBAC GRAPH EVALUATION -->
+    <div class="stage-card">
+        <h3>Relationship-Based Access Control (ReBAC)</h3>
+        <p style="color: #94a3b8; margin: 0 0 10px 0;">Evaluates access via dynamic Breadth-First Search (BFS) graph path traversal.</p>
+
+        <label for="rebac_user">Select User (Subject):</label>
+        <select id="rebac_user">
+            <option value="alice">alice (Member of Team_Alpha)</option>
+            <option value="bob">bob (Member of Team_Beta)</option>
+            <option value="charlie">charlie (Manages Engineering_Dept)</option>
+        </select>
+
+        <label for="rebac_resource">Target Resource (Object):</label>
+        <select id="rebac_resource">
+            <option value="Design_Doc.pdf">Design_Doc.pdf (in Project_Phoenix)</option>
+            <option value="Budget_2026.xlsx">Budget_2026.xlsx (in Project_Nebula)</option>
+            <option value="Test_Plan.pdf">Test_Plan.pdf (Directly shared with Alice)</option>
+        </select>
+
+        <button class="success" onclick="runReBAC()">Evaluate ReBAC Path</button>
+
+        <div id="rebac-visual" class="visual-feedback-card"></div>
+        <pre><code id="rebac-json">// ReBAC raw JSON payload</code></pre>
+    </div>
+
+    <!-- ABAC CONTEXTUAL EVALUATION -->
+    <div class="stage-card">
+        <h3>Attribute-Based Access Control (ABAC)</h3>
+        <p style="color: #94a3b8; margin: 0 0 10px 0;">Evaluates access dynamically using runtime subject, device, and environmental attributes.</p>
+
+        <label for="abac_dept">Department Name:</label>
+        <input type="text" id="abac_dept" value="Finance">
+
+        <label for="abac_enc">Device Encryption Active:</label>
+        <select id="abac_enc">
+            <option value="true">True (Encrypted)</option>
+            <option value="false">False (Unencrypted)</option>
+        </select>
+
+        <label for="abac_ip">Network IP Status:</label>
+        <select id="abac_ip">
+            <option value="true">True (Whitelisted IP)</option>
+            <option value="false">False (Public/External IP)</option>
+        </select>
+
+        <label for="abac_hour">Access Request Hour (0-23):</label>
+        <input type="number" id="abac_hour" value="14" min="0" max="23">
+
+        <button onclick="runABAC()">Evaluate ABAC Rules</button>
+
+        <div id="abac-visual" class="visual-feedback-card"></div>
+        <pre><code id="abac-json">// ABAC raw JSON payload</code></pre>
+    </div>
+</div>
+
+    <!-- TAB 3 -->
+    <div id="tab-3" class="tab-content">
+    <h2>Section 3: HRBAC & JIT Elevation (PoLP & Time-Based Windows)</h2>
+
+    <!-- CARD 1: PoLP GUARDRAIL CHECK -->
+    <div class="stage-card">
+        <h3>1. Principle of Least Privilege (PoLP) Standing Check</h3>
+        <p style="color: #94a3b8; margin: 0 0 10px 0;">Verifies if a user holds permanent standing privileges for restricted administrative actions.</p>
+
+        <label for="polp_user">Select User:</label>
+        <select id="polp_user">
+            <option value="alice">alice (Role: Developer)</option>
+            <option value="bob">bob (Role: Tester)</option>
+            <option value="charlie">charlie (Role: TechLead)</option>
+        </select>
+
+        <label for="polp_action">Action to Attempt:</label>
+        <select id="polp_action">
+            <option value="code:push">code:push (Developer Standard)</option>
+            <option value="db:drop_table">db:drop_table (Restricted Admin Action)</option>
+        </select>
+
+        <button onclick="runPoLPCheck()">Check Standing Privilege</button>
+
+        <div id="polp-visual" class="visual-feedback-card"></div>
+        <pre><code id="polp-json">// Raw PoLP API Payload</code></pre>
+    </div>
+
+    <!-- CARD 2: JIT ELEVATION & TIMED EXECUTION -->
+    <div class="stage-card">
+        <h3>2. Just-In-Time (JIT) Temporary Elevation</h3>
+        <p style="color: #94a3b8; margin: 0 0 10px 0;">Request temporary high-privilege access windows that automatically expire.</p>
+
+        <label for="jit_user">Select User for Elevation:</label>
+        <select id="jit_user">
+            <option value="alice">alice</option>
+            <option value="bob">bob</option>
+            <option value="charlie">charlie</option>
+        </select>
+
+        <label for="jit_duration">Elevation Duration (Seconds):</label>
+        <input type="number" id="jit_duration" value="10" min="5" max="60">
+
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <button class="success" onclick="requestJIT()">1. Request Temporary JIT Rights</button>
+            <button class="warning" onclick="executeJITAction()">2. Execute Restricted Action (db:drop_table)</button>
+        </div>
+
+        <!-- Live Countdown Timer Container -->
+        <div id="jit-timer-container" style="display: none; margin-top: 15px;">
+            <div style="display: flex; justify-content: space-between; font-weight: bold;">
+                <span>Active JIT Elevation Window:</span>
+                <span id="jit-timer-text">10.0s</span>
+            </div>
+            <div style="width: 100%; background: #1e293b; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 5px;">
+                <div id="jit-progress-bar" style="width: 100%; height: 100%; background: #10b981; transition: width 0.1s linear;"></div>
+            </div>
+        </div>
+
+        <div id="jit-visual" class="visual-feedback-card"></div>
+        <pre><code id="jit-json">// Raw JIT API Payload</code></pre>
+    </div>
+</div>
+
+    <!-- TAB 4 -->
+    <div id="tab-4" class="tab-content">
+    <h2>Section 4: The Hybrid Onion Architecture</h2>
+    <p style="color: #94a3b8; margin-top: -10px; margin-bottom: 20px;">
+        Evaluates access through sequential security layers: <strong>RBAC ➔ ReBAC ➔ ABAC</strong>.
+    </p>
+
+    <div class="stage-card">
+        <h3>Pipeline Evaluation Panel</h3>
+
+        <!-- Layer 1 Inputs -->
+        <div style="background: #0f172a; padding: 12px; border-radius: 6px; margin-bottom: 12px; border-left: 4px solid #3b82f6;">
+            <h4 style="margin: 0 0 8px 0; color: #60a5fa;">Layer 1: Functional Role (RBAC)</h4>
+            <label for="hybrid_user">User:</label>
+            <select id="hybrid_user">
+                <option value="alice">alice (Developer)</option>
+                <option value="bob">bob (Tester)</option>
+                <option value="charlie">charlie (TechLead)</option>
+            </select>
+
+            <label for="hybrid_perm">Permission Required:</label>
+            <select id="hybrid_perm">
+                <option value="code:read">code:read (Granted to Developer & Tester)</option>
+                <option value="doc:edit">doc:edit (Developer Only)</option>
+            </select>
+        </div>
+
+        <!-- Layer 2 Inputs -->
+        <div style="background: #0f172a; padding: 12px; border-radius: 6px; margin-bottom: 12px; border-left: 4px solid #8b5cf6;">
+            <h4 style="margin: 0 0 8px 0; color: #a78bfa;">Layer 2: Graph Relationship (ReBAC)</h4>
+            <label for="hybrid_resource">Target Resource:</label>
+            <select id="hybrid_resource">
+                <option value="Design_Doc.pdf">Design_Doc.pdf (Connected to Alice via Team_Alpha)</option>
+                <option value="Budget_2026.xlsx">Budget_2026.xlsx (Connected to Bob via Team_Beta)</option>
+            </select>
+        </div>
+
+        <!-- Layer 3 Inputs -->
+        <div style="background: #0f172a; padding: 12px; border-radius: 6px; margin-bottom: 12px; border-left: 4px solid #10b981;">
+            <h4 style="margin: 0 0 8px 0; color: #34d399;">Layer 3: Environmental Context (ABAC)</h4>
+            <label for="hybrid_enc">Device Encrypted:</label>
+            <select id="hybrid_enc">
+                <option value="true">True</option>
+                <option value="false">False</option>
+            </select>
+
+            <label for="hybrid_ip">Whitelisted Network IP:</label>
+            <select id="hybrid_ip">
+                <option value="true">True</option>
+                <option value="false">False</option>
+            </select>
+        </div>
+
+        <button class="success" onclick="runHybridPipeline()">Execute Multi-Layer Pipeline</button>
+
+        <div id="hybrid-visual" class="visual-feedback-card"></div>
+        <pre><code id="hybrid-json">// Raw Pipeline Logs</code></pre>
+    </div>
+</div>
+
+    <!-- TAB 5 -->
+    <div id="tab-5" class="tab-content">
+    <h2>Section 5: RBAC vs. ACLs (Scaling & Revocation Trade-offs)</h2>
+
+    <!-- CARD 1: ACL CHECK -->
+    <div class="stage-card">
+    <h3>1. Access Control List (ACL) Check</h3>
+    <p style="color: #94a3b8; margin: 0 0 10px 0;">Evaluates direct resource access permissions dynamically mapped to specific users.</p>
+
+    <!-- Visual Dynamic ACL State Preview -->
+    <div style="background: #020617; border: 1px dashed #334155; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+        <div style="font-size: 0.85em; color: #38bdf8; font-weight: bold; margin-bottom: 6px;">📄 IN-MEMORY ACL MAP (RESOURCE-CENTRIC):</div>
+        <div style="font-family: monospace; font-size: 0.85em; color: #94a3b8;">
+            <div>• <strong style="color: #f8fafc;">Doc_Alpha.pdf</strong> ➔ Alice: [READ, WRITE] | Bob: [READ]</div>
+            <div>• <strong style="color: #f8fafc;">Doc_Beta.pdf</strong> ➔ Alice: [READ] | Charlie: [READ, WRITE]</div>
+            <div>• <strong style="color: #f8fafc;">Doc_Gamma.pdf</strong> ➔ Alice: [READ, WRITE] | Bob: [READ] | Charlie: [READ]</div>
+        </div>
+    </div>
+
+    <label for="s5_acl_user">Select User:</label>
+    <select id="s5_acl_user">
+        <option value="alice">alice</option>
+        <option value="bob">bob</option>
+        <option value="charlie">charlie</option>
+    </select>
+
+    <label for="s5_acl_resource">Target Resource:</label>
+    <select id="s5_acl_resource">
+        <option value="Doc_Alpha.pdf">Doc_Alpha.pdf</option>
+        <option value="Doc_Beta.pdf">Doc_Beta.pdf</option>
+        <option value="Doc_Gamma.pdf">Doc_Gamma.pdf</option>
+    </select>
+
+    <label for="s5_acl_action">Action Requested:</label>
+    <select id="s5_acl_action">
+        <option value="READ">READ</option>
+        <option value="WRITE">WRITE</option>
+    </select>
+
+    <button onclick="checkSection5ACL()">Check ACL Access</button>
+
+    <div id="section5-acl-visual" class="visual-feedback-card"></div>
+</div>
+
+    <!-- CARD 2: SCALING & REVOCATION BENCHMARK -->
+    <div class="stage-card">
+        <h3>2. Global Revocation Benchmark (Revoke Alice)</h3>
+        <p style="color: #94a3b8; margin: 0 0 10px 0;">
+            Compare operational database complexity: revoking access via an identity-centric model (RBAC) versus sweeping individual resource entries (ACL).
+        </p>
+
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button class="success" onclick="runRBACRevocation()">Revoke via RBAC (Identity-Centric)</button>
+            <button class="danger" onclick="runACLRevocation()">Revoke via ACL (Resource Sweep)</button>
+            <button class="warning" onclick="resetSection5State()">Reset Section 5 State</button>
+        </div>
+
+        <!-- Dynamic Visualization Cards -->
+        <div class="audit-grid" style="margin-top: 15px;">
+            <div id="rbac-rev-visual" class="visual-feedback-card" style="margin-top: 0;"></div>
+            <div id="acl-rev-visual" class="visual-feedback-card" style="margin-top: 0;"></div>
+        </div>
+
+        <pre><code id="section5-json">// Raw Section 5 Payload Response</code></pre>
+    </div>
+</div>
+
+    <script>
+        function switchTab(tabNum, evt) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tabNum}`).classList.add('active');
+            if (evt) evt.target.classList.add('active');
+        }
+
+        function getVal(id) { return document.getElementById(id).value; }
+
+        async function apiCall(endpoint, bodyData = null, method = 'POST') {
+    const options = {
+        method: method,
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    };
+    
+    if (bodyData && method !== 'GET') {
+        options.body = JSON.stringify(bodyData);
+    }
+
+    const res = await fetch(endpoint, options);
+    const data = await res.json();
+    return { res, data };
+}        // --- SECTION 1 INTERACTIVE HANDLERS & VISUAL RENDERING ---
+
+        async function runStage1() {
+            const user = getVal('s1_user');
+            const permission = getVal('s1_perm');
+            const { res, data } = await apiCall('/api/rbac/flat', { user, permission });
+            
+            document.getElementById('stage1-json').textContent = JSON.stringify(data, null, 2);
+            const visual = document.getElementById('stage1-visual');
+
+            if (res.ok) {
+                visual.innerHTML = `
+                    <div class="status-banner banner-success">
+                        <div class="banner-title">✅ ALLOWED (Stage 1: Flat Check)</div>
+                        <p>${data.explanation}</p>
+                        <div>
+                            <span class="badge badge-user">User: ${data.user}</span>
+                            <span class="badge badge-role">Matched Role: ${data.matched_role}</span>
+                            <span class="badge badge-perm">Permission: ${data.permission}</span>
+                        </div>
+                    </div>`;
+            } else {
+                visual.innerHTML = `
+                    <div class="status-banner banner-danger">
+                        <div class="banner-title">🚫 DENIED (Stage 1: Flat Check)</div>
+                        <p>${data.explanation}</p>
+                        <div>
+                            <span class="badge badge-user">User: ${data.user}</span>
+                            <span class="badge badge-perm">Requested: ${data.permission}</span>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        async function runStage2() {
+            const user = getVal('s2_user');
+            const permission = getVal('s2_perm');
+            const { res, data } = await apiCall('/api/rbac/hierarchical', { user, permission });
+            
+            document.getElementById('stage2-json').textContent = JSON.stringify(data, null, 2);
+            const visual = document.getElementById('stage2-visual');
+
+            // Dynamically map actual API response arrays
+            const directPerms = (data.direct_permissions || []).map(p => 
+                `<span class="badge badge-perm">${p}</span>`
+            ).join(' ');
+
+            const inheritedPerms = (data.inherited_permissions || []).map(p => 
+                `<span class="badge badge-inherited">${p}</span>`
+            ).join(' ');
+
+            const assignedRoles = (data.assigned_roles || []).map(r => 
+                `<span class="badge badge-role">${r}</span>`
+            ).join(' ');
+
+            // Render tree diagram dynamically based on roles
+            let treeDiagram = '';
+            if (data.assigned_roles && data.assigned_roles.includes('TechLead')) {
+                treeDiagram = `
+                    <div class="hierarchy-tree">
+                        <div class="tree-node parent">TechLead <span class="node-tag">(Assigned Role)</span></div>
+                        <div class="tree-arrow-down">
+                            │<br>
+                            ▼ <span class="node-tag">inherits privileges from</span>
+                        </div>
+                        <div class="tree-node child">Developer <span class="node-tag">(Parent / Base Role)</span></div>
+                    </div>`;
+            } else {
+                treeDiagram = `
+                    <div class="hierarchy-tree">
+                        <div class="tree-node single">${data.assigned_roles && data.assigned_roles.length ? data.assigned_roles.join(', ') : user} <span class="node-tag">(Base Role - No Hierarchy)</span></div>
+                    </div>`;
+            }
+
+            if (res.ok) {
+                visual.innerHTML = `
+                    <div class="status-banner banner-success">
+                        <div class="banner-title">✅ ALLOWED (Stage 2: HRBAC Evaluation)</div>
+                        <p>${data.explanation}</p>
+                        ${treeDiagram}
+                        <div style="margin-top: 12px; line-height: 1.8;">
+                            <div><strong>Assigned Roles:</strong> ${assignedRoles}</div>
+                            <div><strong>Direct Role Permissions:</strong> ${directPerms || '<em>None</em>'}</div>
+                            <div><strong>Inherited Permissions:</strong> ${inheritedPerms || '<em>None</em>'}</div>
+                        </div>
+                    </div>`;
+            } else {
+                visual.innerHTML = `
+                    <div class="status-banner banner-danger">
+                        <div class="banner-title">🚫 DENIED (Stage 2: HRBAC Evaluation)</div>
+                        <p>${data.explanation}</p>
+                        ${treeDiagram}
+                        <div style="margin-top: 12px; line-height: 1.8;">
+                            <div><strong>Assigned Roles:</strong> ${assignedRoles}</div>
+                            <div><strong>Direct Role Permissions:</strong> ${directPerms || '<em>None</em>'}</div>
+                            <div><strong>Inherited Permissions:</strong> ${inheritedPerms || '<em>None</em>'}</div>
+                        </div>
+                    </div>`;
+            }
+        }
+       
+        async function runStage3() {
+            const selectedRoles = Array.from(document.querySelectorAll('.sod-role:checked')).map(cb => cb.value);
+            const { res, data } = await apiCall('/api/rbac/sod', { roles: selectedRoles });
+            
+            document.getElementById('stage3-json').textContent = JSON.stringify(data, null, 2);
+            const visual = document.getElementById('stage3-visual');
+
+            const assignedList = selectedRoles.length > 0 
+                ? selectedRoles.map(r => `<span class="badge badge-role">${r}</span>`).join(' ')
+                : '<em>No roles selected</em>';
+
+            if (res.ok) {
+                visual.innerHTML = `
+                    <div class="status-banner banner-success">
+                        <div class="banner-title">✅ APPROVED (No Conflicts)</div>
+                        <p>${data.explanation}</p>
+                        <div><strong>Proposed Roles:</strong> ${assignedList}</div>
+                    </div>`;
+            } else {
+                const conflictBadges = data.conflict_detected 
+                    ? data.conflict_detected.map(c => `<span class="badge badge-conflict">${c}</span>`).join(' ⚡ ')
+                    : '';
+
+                visual.innerHTML = `
+                    <div class="status-banner banner-danger">
+                        <div class="banner-title">🚨 BLOCKED (Separation of Duties Violation)</div>
+                        <p>${data.explanation}</p>
+                        <div style="margin-top: 8px;">
+                            <strong>Conflicting Pair Detected:</strong><br>
+                            <div style="margin-top: 4px;">${conflictBadges}</div>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        async function runStage4() {
+            const resource = getVal('s4_resource');
+            const { res, data } = await apiCall('/api/rbac/symmetric', { resource });
+            
+            document.getElementById('stage4-json').textContent = JSON.stringify(data, null, 2);
+            const visual = document.getElementById('stage4-visual');
+
+            const requiredRoleBadges = (data.authorized_roles || []).length > 0
+                ? data.authorized_roles.map(r => `<span class="badge badge-role">${r}</span>`).join(' ')
+                : '<em>None</em>';
+
+            const userBadges = (data.users_with_access || []).length > 0 
+                ? data.users_with_access.map(u => `<span class="badge badge-user">👤 ${u}</span>`).join(' ')
+                : '<em>No authorized users found</em>';
+
+            visual.innerHTML = `
+                <div class="status-banner banner-info">
+                    <div class="banner-title">🔍 SYMMETRIC AUDIT: <u>${data.target_resource}</u></div>
+                    <p>${data.explanation}</p>
+                    <div class="audit-grid">
+                        <div class="audit-card">
+                            <strong>Required Roles for Resource:</strong>
+                            <div style="margin-top: 4px;">${requiredRoleBadges}</div>
+                        </div>
+                        <div class="audit-card">
+                            <strong>Authorized Users:</strong>
+                            <div style="margin-top: 4px;">${userBadges}</div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+    
+        // --- REBAC GRAPH HANDLER ---
+async function runReBAC() {
+    const user = getVal('rebac_user');
+    const resource = getVal('rebac_resource');
+
+    const { res, data } = await apiCall('/api/rebac/check', { user, resource });
+    document.getElementById('rebac-json').textContent = JSON.stringify(data, null, 2);
+    const visual = document.getElementById('rebac-visual');
+
+    if (res.ok) {
+        // Format the BFS array into styled graph path nodes and directional edges
+        const formattedPath = (data.relationship_path || []).map((step, idx) => {
+            if (idx === 0) {
+                return `<span class="path-node">${step}</span>`;
+            }
+            return `<span class="path-edge">${step}</span>`;
+        }).join(' ');
+
+        visual.innerHTML = `
+            <div class="status-banner banner-success">
+                <div class="banner-title">✅ ACCESS GRANTED (ReBAC Path Connected)</div>
+                <p>${data.explanation}</p>
+                <div style="margin-top: 10px;">
+                    <strong>Breadth-First Traversal Path:</strong>
+                    <div class="graph-path-container">${formattedPath}</div>
+                </div>
+            </div>`;
+    } else {
+        visual.innerHTML = `
+            <div class="status-banner banner-danger">
+                <div class="banner-title">🚫 ACCESS DENIED (ReBAC Disconnected)</div>
+                <p>${data.explanation}</p>
+                <div style="margin-top: 10px;">
+                    <strong>Evaluated Request:</strong> <span class="badge badge-user">${user}</span> ➔ <span class="badge badge-perm">${resource}</span>
+                </div>
+            </div>`;
+    }
+}
+
+// --- ABAC CONTEXTUAL HANDLER ---
+async function runABAC() {
+    const payload = {
+        department: getVal('abac_dept'),
+        is_encrypted: getVal('abac_enc') === 'true',
+        is_whitelisted_ip: getVal('abac_ip') === 'true',
+        hour: parseInt(getVal('abac_hour'), 10)
+    };
+
+    const { res, data } = await apiCall('/api/abac/check', payload);
+    document.getElementById('abac-json').textContent = JSON.stringify(data, null, 2);
+    const visual = document.getElementById('abac-visual');
+
+    const failedRules = (data.failed_attributes || []).map(f => 
+        `<div class="badge badge-fail">❌ ${f}</div>`
+    ).join(' ');
+
+    if (res.ok) {
+        visual.innerHTML = `
+            <div class="status-banner banner-success">
+                <div class="banner-title">✅ ACCESS GRANTED (ABAC Policy Passed)</div>
+                <p>${data.explanation}</p>
+                <div style="margin-top: 8px;">
+                    <span class="badge badge-pass">✓ All Environmental & Subject Guards Passed</span>
+                </div>
+            </div>`;
+    } else {
+        visual.innerHTML = `
+            <div class="status-banner banner-danger">
+                <div class="banner-title">🚨 ACCESS DENIED (ABAC Policy Violation)</div>
+                <p>${data.explanation}</p>
+                <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 4px;">
+                    <strong>Violated Rules:</strong>
+                    ${failedRules}
+                </div>
+            </div>`;
+    }
+}
+
+// --- CARD 1: PoLP CHECK HANDLER ---
+async function runPoLPCheck() {
+    const user = getVal('polp_user');
+    const action = getVal('polp_action');
+
+    const { res, data } = await apiCall('/api/polp/check', { user, action });
+    document.getElementById('polp-json').textContent = JSON.stringify(data, null, 2);
+    const visual = document.getElementById('polp-visual');
+
+    const text = data.message || data.explanation;
+    
+    if (res.ok) {
+        visual.innerHTML = `
+            <div class="status-banner banner-success">
+                <div class="banner-title">✅ ACCESS GRANTED (Standing Privilege Allowed)</div>
+                <p>${text}</p>
+                <div style="margin-top: 6px;">
+                    <span class="badge badge-role">Access Type: ${data.access_type}</span>
+                </div>
+            </div>`;
+    } else {
+        visual.innerHTML = `
+            <div class="status-banner banner-danger">
+                <div class="banner-title">🛡️ ACCESS DENIED (PoLP Guardrail Enforced)</div>
+                <p>${text}</p>
+                <div style="margin-top: 6px;">
+                    <span class="badge badge-fail">Standing Privilege Blocked</span>
+                    <span class="badge badge-perm">Requires JIT Elevation</span>
+                </div>
+            </div>`;
+    }
+}
+// --- CARD 2: JIT ELEVATION & TIMER HANDLERS ---
+let jitTimerInterval = null;
+
+async function requestJIT() {
+    const user = getVal('jit_user');
+    const duration = parseInt(getVal('jit_duration'), 10);
+
+    const { res, data } = await apiCall('/api/jit/request', { user, duration_seconds: duration });
+    document.getElementById('jit-json').textContent = JSON.stringify(data, null, 2);
+    const visual = document.getElementById('jit-visual');
+
+    if (res.ok) {
+        visual.innerHTML = `
+            <div class="status-banner banner-success">
+                <div class="banner-title">⚡ JIT ELEVATION GRANTED</div>
+                <p>${data.explanation}</p>
+            </div>`;
+        
+        // Start live countdown visual bar
+        startJITCountdown(duration);
+    }
+}
+
+async function executeJITAction() {
+    const user = getVal('jit_user');
+    const action = "db:drop_table"; // Restricted action check
+
+    const { res, data } = await apiCall('/api/jit/execute', { user, action });
+    document.getElementById('jit-json').textContent = JSON.stringify(data, null, 2);
+    const visual = document.getElementById('jit-visual');
+
+    if (res.ok) {
+        visual.innerHTML = `
+            <div class="status-banner banner-success">
+                <div class="banner-title">✅ ACTION EXECUTED (JIT Active Window)</div>
+                <p>${data.explanation}</p>
+                <div style="margin-top: 6px;">
+                    <span class="badge badge-pass">Time Remaining: ${data.seconds_remaining}s</span>
+                </div>
+            </div>`;
+    } else {
+        visual.innerHTML = `
+            <div class="status-banner banner-danger">
+                <div class="banner-title">🔒 ACTION BLOCKED (JIT Window Expired / Inactive)</div>
+                <p>${data.explanation}</p>
+            </div>`;
+    }
+}
+
+// Live Countdown Bar Helper
+function startJITCountdown(durationSeconds) {
+    clearInterval(jitTimerInterval);
+    
+    const timerContainer = document.getElementById('jit-timer-container');
+    const timerText = document.getElementById('jit-timer-text');
+    const progressBar = document.getElementById('jit-progress-bar');
+    
+    timerContainer.style.display = 'block';
+    
+    let remaining = durationSeconds;
+    const total = durationSeconds;
+
+    jitTimerInterval = setInterval(() => {
+        remaining -= 0.1;
+        if (remaining <= 0) {
+            clearInterval(jitTimerInterval);
+            timerText.textContent = "0.0s (EXPIRED)";
+            progressBar.style.width = "0%";
+            progressBar.style.backgroundColor = "#ef4444";
+        } else {
+            const pct = (remaining / total) * 100;
+            timerText.textContent = `${remaining.toFixed(1)}s`;
+            progressBar.style.width = `${pct}%`;
+            progressBar.style.backgroundColor = pct < 30 ? "#f59e0b" : "#10b981";
+        }
+    }, 100);
+}
+    
+async function runHybridPipeline() {
+    const payload = {
+        user: getVal('hybrid_user'),
+        permission: getVal('hybrid_perm'),
+        resource: getVal('hybrid_resource'),
+        abac_ctx: {
+            is_encrypted: getVal('hybrid_enc') === 'true',
+            is_whitelisted_ip: getVal('hybrid_ip') === 'true'
+        }
+    };
+
+    const { res, data } = await apiCall('/api/hybrid/pipeline', payload);
+    document.getElementById('hybrid-json').textContent = JSON.stringify(data, null, 2);
+    const visual = document.getElementById('hybrid-visual');
+
+    const logsHtml = (data.log || []).map(entry => `
+        <div style="padding: 6px 10px; margin-top: 4px; background: #020617; border-radius: 4px; font-family: monospace;">
+            ${entry}
+        </div>
+    `).join('');
+
+    if (res.ok) {
+        visual.innerHTML = `
+            <div class="status-banner banner-success">
+                <div class="banner-title">🎉 PIPELINE CLEARED (All 3 Layers Passed)</div>
+                <p>Access granted through complete Defense-in-Depth validation.</p>
+                <div style="margin-top: 10px;">${logsHtml}</div>
+            </div>`;
+    } else {
+        visual.innerHTML = `
+            <div class="status-banner banner-danger">
+                <div class="banner-title">🚫 PIPELINE HALTED (${data.failed_at_layer})</div>
+                <p>Access rejected during sequential onion evaluation.</p>
+                <div style="margin-top: 10px;">${logsHtml}</div>
+            </div>`;
+    }
+}
+    
+// --- SECTION 5: RBAC VS ACL HANDLERS ---
+
+async function checkSection5ACL() {
+    const user = getVal('s5_acl_user');
+    const resource = getVal('s5_acl_resource');
+    const action = getVal('s5_acl_action');
+
+    const { res, data } = await apiCall('/api/section5/acl/check', { user, resource, action });
+    
+    const jsonContainer = document.getElementById('section5-json');
+    if (jsonContainer) {
+        jsonContainer.textContent = JSON.stringify(data, null, 2);
+    }
+}
+
+async function runRBACRevocation() {
+    const { res, data } = await apiCall('/api/section5/revoke_alice', { method: 'rbac' });
+    
+    const jsonContainer = document.getElementById('section5-json');
+    if (jsonContainer) {
+        jsonContainer.textContent = JSON.stringify(data, null, 2);
+    }
+
+    const visual = document.getElementById('rbac-rev-visual');
+    if (visual) {
+        visual.innerHTML = `
+            <div class="status-banner banner-success">
+                <div class="banner-title">⚡ RBAC REVOCATION COMPLETE</div>
+                <p>${data.explanation}</p>
+                <div style="margin-top: 8px;">
+                    <span class="badge badge-role">Operations Required: ${data.operations}</span>
+                </div>
+            </div>`;
+    }
+}
+
+async function runACLRevocation() {
+    const { res, data } = await apiCall('/api/section5/revoke_alice', { method: 'acl' });
+    
+    const jsonContainer = document.getElementById('section5-json');
+    if (jsonContainer) {
+        jsonContainer.textContent = JSON.stringify(data, null, 2);
+    }
+
+    const visual = document.getElementById('acl-rev-visual');
+    if (visual) {
+        visual.innerHTML = `
+            <div class="status-banner banner-danger">
+                <div class="banner-title">🔍 ACL PURGE COMPLETE</div>
+                <p>${data.explanation}</p>
+                <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap;">
+                    <span class="badge badge-fail">Resources Scanned: ${data.resources_scanned}</span>
+                    <span class="badge badge-role">Mutations Required: ${data.operations}</span>
+                </div>
+            </div>`;
+    }
+}
+
+async function resetSection5State() {
+    const { res, data } = await apiCall('/api/section5/reset', {});
+    
+    const jsonContainer = document.getElementById('section5-json');
+    if (jsonContainer) {
+        jsonContainer.textContent = JSON.stringify(data, null, 2);
+    }
+    
+    // Clear UI dynamic outputs if present
+    const rbacVis = document.getElementById('rbac-rev-visual');
+    const aclVis = document.getElementById('acl-rev-visual');
+    if (rbacVis) rbacVis.innerHTML = '';
+    if (aclVis) aclVis.innerHTML = '';
+}
+
+async function checkSection5ACL() {
+    const user = getVal('s5_acl_user');
+    const resource = getVal('s5_acl_resource');
+    const action = getVal('s5_acl_action');
+
+    const { res, data } = await apiCall('/api/section5/acl/check', { user, resource, action });
+    
+    // Update raw JSON
+    const jsonContainer = document.getElementById('section5-json');
+    if (jsonContainer) {
+        jsonContainer.textContent = JSON.stringify(data, null, 2);
+    }
+
+    // Render Visual Feedback Card
+    const visual = document.getElementById('section5-acl-visual');
+    if (visual) {
+        const isAllowed = res.ok && data.status === "ALLOWED";
+        const bannerClass = isAllowed ? "banner-success" : "banner-danger";
+        const icon = isAllowed ? "✅" : "🚫";
+
+        visual.innerHTML = `
+            <div class="status-banner ${bannerClass}">
+                <div class="banner-title">${icon} ACL EVALUATION: ${data.status}</div>
+                <p>${data.explanation}</p>
+                <div style="margin-top: 8px;">
+                    <span class="badge badge-user">Subject: ${user}</span>
+                    <span class="badge badge-role">Resource: ${resource}</span>
+                    <span class="badge badge-perm">Action: ${action}</span>
+                </div>
+            </div>`;
+    }
+}
+</script>
+</body>
+</html>
